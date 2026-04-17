@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LKS Display Box</title>
+  <link rel="stylesheet" href="./style.css" />
+
+  <script async src="https://unpkg.com/es-module-shims@1.10.0/dist/es-module-shims.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.161.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <h1>LKS Display Box</h1>
+      <div class="sub">請輸入尺寸及選擇配件<br>*模型只供參考</div>
+
+      <div class="card">
+        <h2>產品類型</h2>
+        <div class="upload-grid">
+          <div class="upload-item">
+            <label for="productType">請選擇</label>
+            <select id="productType">
+              <option value="box" selected>展示盒</option>
+              <option value="cabinet">展示櫃</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="boxSizeCard">
+        <h2>展示盒外尺寸 - 單位cm</h2>
+        <div class="row"><label for="widthInput">長度</label><input id="widthInput" type="number" min="5" step="1" value="30"></div>
+        <div class="row"><label for="depthInput">深度</label><input id="depthInput" type="number" min="5" step="1" value="25"></div>
+        <div class="row"><label for="heightInput">高度</label><input id="heightInput" type="number" min="5" step="1" value="40"></div>
+        <div class="note">板材厚度為5MM亞加力高清厚板</div>
+        <div class="small-note">請在下列選擇是否需要加配件，選擇後會顯示展示盒的內尺寸。</div>
+      </div>
+
+      <div class="card hidden" id="cabinetSizeCard">
+        <h2>展示櫃外尺寸 - 單位cm</h2>
+        <div class="row"><label for="cabinetWidthInput">長度</label><input id="cabinetWidthInput" type="number" min="10" step="1" value="30"></div>
+        <div class="row"><label for="cabinetDepthInput">深度</label><input id="cabinetDepthInput" type="number" min="10" step="1" value="25"></div>
+        <div class="row"><label for="cabinetTotalHeightInput">總高度</label><input id="cabinetTotalHeightInput" type="number" min="20" step="1" value="80"></div>
+        <div class="row">
+          <label for="cabinetLayerCount">層數</label>
+          <select id="cabinetLayerCount">
+            <option value="2" selected>2層</option>
+            <option value="3">3層</option>
+            <option value="4">4層</option>
+            <option value="5">5層</option>
+            <option value="6">6層</option>
+          </select>
+        </div>
+        <div class="small-note">請輸入每層高度。</div>
+        <div id="cabinetLayerHeights" class="stack-list"></div>
+        <div class="small-note">請在下列選擇是否需要加配件，選擇後會顯示每層的內尺寸。</div>
+      </div>
+
+      <div class="card" id="imageCard">
+        <h2>配件區</h2>
+
+        <div class="upload-grid" id="boxImageFields">
+          <div class="upload-item"><label for="backUpload">背板圖片</label><input id="backUpload" type="file" accept="image/png,image/jpeg"><span>可上傳 JPG 或 PNG。</span></div>
+          <div class="upload-item"><label for="leftUpload">左板圖片</label><input id="leftUpload" type="file" accept="image/png,image/jpeg"></div>
+          <div class="upload-item"><label for="rightUpload">右板圖片</label><input id="rightUpload" type="file" accept="image/png,image/jpeg"></div>
+          <div class="upload-item"><label for="topUpload">頂板圖片</label><input id="topUpload" type="file" accept="image/png,image/jpeg"></div>
+          <div class="upload-item"><label for="bottomUpload">底板圖片</label><input id="bottomUpload" type="file" accept="image/png,image/jpeg"></div>
+          <div class="upload-item"><label for="frontUpload">前板刻字圖</label><input id="frontUpload" type="file" accept="image/png,image/jpeg"><span>建議使用透明 PNG 作刻字效果。</span></div>
+        </div>
+
+        <div class="upload-grid hidden" id="cabinetImageFields">
+          <div id="cabinetBackUploads" class="upload-grid"></div>
+          <div id="cabinetEngravingUploads" class="upload-grid"></div>
+        </div>
+
+        <div class="upload-grid">
+          <div class="upload-item">
+            <label for="engravingPosition">刻字位置</label>
+            <select id="engravingPosition">
+              <option value="top-left">左上</option>
+              <option value="top-center">中上</option>
+              <option value="top-right">右上</option>
+              <option value="bottom-left">左下</option>
+              <option value="bottom-center">中下</option>
+              <option value="bottom-right">右下</option>
+            </select>
+          </div>
+          <div class="upload-item">
+            <label for="engravingScale">刻字大小 <span id="engravingScaleValue">100%</span></label>
+            <input id="engravingScale" type="range" min="50" max="180" step="5" value="100">
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="legacyAccessoryCard">
+        <h2>燈光設定</h2>
+        <div class="upload-grid">
+          <div class="upload-item">
+            <label for="lightBoardToggle">燈板位置</label>
+            <select id="lightBoardToggle">
+              <option value="top_independent">獨立燈板 - 上燈</option>
+              <option value="bottom_independent">獨立燈板 - 下燈</option>
+              <option value="both_independent" selected>獨立燈板 - 上下燈</option>
+              <option value="both_standard">上下燈</option>
+            </select>
+            <span>燈板厚度為2.5cm</span>
+          </div>
+
+          <div class="upload-item" id="topLightColorsWrap">
+            <label for="topOuterRingColor">上燈 - 最外圍顏色</label>
+            <select id="topOuterRingColor">
+              <option value="white">白</option>
+              <option value="blue">藍</option>
+              <option value="green">綠</option>
+              <option value="red">紅</option>
+              <option value="yellow">黃</option>
+              <option value="purple">紫</option>
+            </select>
+
+            <label for="topMiddleRingColor">上燈 - 中間顏色</label>
+            <select id="topMiddleRingColor">
+              <option value="white">白</option>
+              <option value="blue">藍</option>
+              <option value="green">綠</option>
+              <option value="red">紅</option>
+              <option value="yellow">黃</option>
+              <option value="purple">紫</option>
+            </select>
+
+            <label for="topInnerRingColor">上燈 - 內圍顏色</label>
+            <select id="topInnerRingColor">
+              <option value="white">白</option>
+              <option value="blue">藍</option>
+              <option value="green">綠</option>
+              <option value="red">紅</option>
+              <option value="yellow">黃</option>
+              <option value="purple">紫</option>
+            </select>
+          </div>
+
+          <div class="upload-item" id="bottomLightColorsWrap">
+            <label for="bottomOuterRingColor">下燈 - 最外圍顏色</label>
+            <select id="bottomOuterRingColor">
+              <option value="white">白</option>
+              <option value="blue">藍</option>
+              <option value="green">綠</option>
+              <option value="red">紅</option>
+              <option value="yellow">黃</option>
+              <option value="purple">紫</option>
+            </select>
+
+            <label for="bottomMiddleRingColor">下燈 - 中間顏色</label>
+            <select id="bottomMiddleRingColor">
+              <option value="white">白</option>
+              <option value="blue">藍</option>
+              <option value="green">綠</option>
+              <option value="red">紅</option>
+              <option value="yellow">黃</option>
+              <option value="purple">紫</option>
+            </select>
+
+            <label for="bottomInnerRingColor">下燈 - 內圍顏色</label>
+            <select id="bottomInnerRingColor">
+              <option value="white">白</option>
+              <option value="blue">藍</option>
+              <option value="green">綠</option>
+              <option value="red">紅</option>
+              <option value="yellow">黃</option>
+              <option value="purple">紫</option>
+            </select>
+          </div>
+
+          <div class="upload-item">
+            <label for="doorType">門款選擇</label>
+            <select id="doorType">
+              <option value="sliding" selected>趟門</option>
+              <option value="magnetic">磁石門</option>
+            </select>
+            <span id="doorTypeNote">如將來需要變成展示櫃只適用趟門。</span>
+          </div>
+
+          <div class="upload-item" id="doorDemoWrap">
+            <label for="doorDemoButton">趟門示範</label>
+            <button type="button" id="doorDemoButton" class="demo-btn">按一下開門</button>
+            <span>按一下會左右示範一小段，最後停喺開門狀態；再按一下關門。</span>
+          </div>
+
+          <div class="upload-item" id="bottomBaseWrap">
+            <label for="bottomBaseType">底板選擇</label>
+            <select id="bottomBaseType">
+              <option value="black" selected>黑底板</option>
+              <option value="clear">透明底板</option>
+            </select>
+            <span>如無下燈，可選擇黑底板或透明底板。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <a class="wa-btn" href="https://api.whatsapp.com/send/?phone=85268983722" target="_blank" rel="noopener noreferrer">立即 WhatsApp 查詢報價</a>
+      </div>
+    </aside>
+
+    <main id="viewport">
+      <div id="watermarkLayer"></div>
+      <div id="info">單指拖動畫面<br>兩隻手指可放大縮小</div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
